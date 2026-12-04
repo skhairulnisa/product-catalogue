@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<title>ReplyBox user access · Utopia Group</title>
+<meta name="description" content="List your team and the WhatsApp lines each person can access in ReplyBox. Utopia Group (Malaysia).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23111'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <p class="eyebrow">Utopia Group · Malaysia</p>
+    <h1>ReplyBox – Client User Access</h1>
+    <p class="subtitle" lang="ms">Borang Akses Pengguna Klien</p>
+    <p class="lead">List each person on your team and the WhatsApp lines they should use in ReplyBox. When you finish, send the summary to Utopia.</p>
+    <p class="lead ms" lang="ms">Senaraikan setiap orang dalam pasukan anda dan talian WhatsApp yang mereka patut guna dalam ReplyBox. Bila siap, hantar ringkasan kepada Utopia.</p>
+    <div class="actions no-print">
+      <button type="button" class="secondary" id="loadExample">Load example · Muat contoh</button>
+      <button type="button" class="text-btn" id="clearForm">Clear form · Kosongkan</button>
+    </div>
+    <p id="saveStatus" class="status" aria-live="polite"></p>
+  </header>
+
+  <div id="formView">
+    <div id="exampleBanner" class="banner" hidden>
+      <p><strong>Example only · Contoh sahaja.</strong> DC Cleaning is a sample. Do not send it as your own list.</p>
+      <p lang="ms">DC Cleaning ialah contoh. Jangan hantar sebagai senarai anda.</p>
+      <p>Note: marketing@ is a shared email. In a real list, give each person their own login (see Role Rules).</p>
+      <p lang="ms">Nota: marketing@ ialah emel kongsi. Dalam senarai sebenar, setiap orang perlu log masuk sendiri (rujuk Peraturan Peranan).</p>
+    </div>
+
+    <section class="card" aria-labelledby="beforeHeading">
+      <h2 id="beforeHeading">Before you start <small lang="ms">Sebelum mula</small></h2>
+      <ul class="notes">
+        <li>
+          <p>Use a personal work email (e.g. ali@company.com), not a shared email like marketing@, admin@ or info@.</p>
+          <p lang="ms">Gunakan emel kerja peribadi (cth. ali@syarikat.com), bukan emel kongsi seperti marketing@, admin@ atau info@.</p>
+        </li>
+        <li>
+          <p>At least 1 Admin is required. Maximum 2 Admins recommended.</p>
+          <p lang="ms">Sekurang-kurangnya 1 Admin diperlukan. Maksimum 2 Admin disyorkan.</p>
+        </li>
+        <li>
+          <p>Tell Utopia immediately when staff leave, so access can be removed.</p>
+          <p lang="ms">Maklumkan Utopia segera apabila staf berhenti, supaya akses dapat dibuang.</p>
+        </li>
+      </ul>
+    </section>
+
+    <div id="liveWarnings" class="alert warn" role="status" hidden></div>
+
+    <form id="accessForm" novalidate>
+      <div id="formAlert" class="alert error" role="alert" hidden></div>
+
+      <section class="card" aria-labelledby="companyHeading">
+        <h2 id="companyHeading"><span class="num">1</span> Company <small lang="ms">Syarikat</small></h2>
+        <p class="hint"><span class="req" aria-hidden="true">*</span> Required · Wajib</p>
+        <div class="company-grid">
+          <div class="field">
+            <label for="company">Company name <span class="req" aria-hidden="true">*</span> <small lang="ms">Nama syarikat</small></label>
+            <input id="company" name="company" autocomplete="organization" required>
+            <p class="field-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="contact">Contact person <small lang="ms">Orang untuk dihubungi</small></label>
+            <input id="contact" name="contact" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="date">Date <small lang="ms">Tarikh</small></label>
+            <input id="date" name="date" type="date">
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="linesHeading">
+        <div class="section-head">
+          <h2 id="linesHeading"><span class="num">2</span> WhatsApp lines <small lang="ms">Talian WhatsApp</small></h2>
+        </div>
+        <p class="hint">One row per number. The phone can be TBD if it is not ready yet. · Satu baris untuk satu nombor. Telefon boleh TBD jika belum ada.</p>
+        <div id="lineList" class="stack"></div>
+        <div id="lineSummary">
+          <p class="summary-label">Users per line · Pengguna setiap talian</p>
+          <div id="lineChips" class="chips" aria-live="polite"></div>
+        </div>
+        <button type="button" class="secondary" id="addLine">Add line · Tambah talian</button>
+      </section>
+
+      <section class="card" aria-labelledby="usersHeading">
+        <div class="section-head">
+          <h2 id="usersHeading"><span class="num">3</span> Users <small lang="ms">Pengguna</small></h2>
+          <p id="userTally" class="tally" aria-live="polite"></p>
+        </div>
+        <p class="hint">One row per person. Tick the lines they can access. The counts update as you go. · Satu baris untuk seorang. Tanda talian yang mereka boleh akses. Jumlah dikemas kini serta-merta.</p>
+        <div id="userList" class="stack"></div>
+        <button type="button" class="secondary" id="addUser">Add user · Tambah pengguna</button>
+        <div class="actions submit-row">
+          <p class="hint">You will review the summary before anything is sent. · Anda akan semak ringkasan sebelum apa-apa dihantar.</p>
+          <button type="submit" class="primary" id="submitBtn">Submit · Hantar</button>
+        </div>
+      </section>
+    </form>
+
+    <details class="card rules">
+      <summary>
+        <span>
+          Role rules <small lang="ms">Peraturan peranan</small>
+          <em class="hint">Recommended standard · Standard yang disyorkan</em>
+        </span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="rules-body">
+        <div class="banner tight">
+          <p><strong>Recommended standard</strong> by Utopia Group — actual ReplyBox permissions may differ; confirm during onboarding.</p>
+          <p lang="ms">Standard yang disyorkan oleh Utopia Group — kebenaran sebenar ReplyBox mungkin berbeza; sahkan semasa onboarding.</p>
+        </div>
+
+        <ul class="role-list">
+          <li>
+            <h3>Agent <small lang="ms">Ejen</small></h3>
+            <p>Handles and replies to customers in assigned WhatsApp lines only.</p>
+            <p lang="ms">Mengendalikan dan membalas pelanggan pada talian WhatsApp yang ditetapkan sahaja.</p>
+          </li>
+          <li>
+            <h3>Manager <small lang="ms">Pengurus</small></h3>
+            <p>Supervises the team in assigned lines: assigns chats, runs broadcasts, views reports. No billing or user admin.</p>
+            <p lang="ms">Menyelia pasukan pada talian yang ditetapkan: agih chat, buat siaran, lihat laporan. Tiada bil atau urus pengguna.</p>
+          </li>
+          <li>
+            <h3>Admin <small lang="ms">Admin</small></h3>
+            <p>Full control of the account, incl. users &amp; roles, WhatsApp lines, billing and settings.</p>
+            <p lang="ms">Kawalan penuh akaun, termasuk pengguna &amp; peranan, talian WhatsApp, bil dan tetapan.</p>
+          </li>
+          <li>
+            <h3>Viewer <small lang="ms">Pemerhati</small></h3>
+            <p>Read-only: views chats &amp; reports, cannot reply or change anything (e.g. owners, auditors).</p>
+            <p lang="ms">Baca sahaja: lihat chat dan laporan, tidak boleh membalas atau mengubah apa-apa (cth. pemilik, juruaudit).</p>
+          </li>
+        </ul>
+
+        <p class="hint">Scroll sideways to see every role. · Tatal ke tepi untuk lihat semua peranan.</p>
+        <div class="table-scroll">
+          <table class="matrix" id="roleMatrix"></table>
+        </div>
+        <p class="legend">Legend: ✓ = allowed &nbsp; ✗ = not allowed &nbsp; “Assigned lines only” = only for WhatsApp lines ticked for that user.</p>
+        <p class="legend" lang="ms">Petunjuk: ✓ = dibenarkan &nbsp; ✗ = tidak dibenarkan &nbsp; “Assigned lines only” = hanya talian WhatsApp yang ditanda untuk pengguna itu.</p>
+
+        <h3>Rules <small lang="ms">Peraturan</small></h3>
+        <ol class="rules-ol">
+          <li>At least 1 Admin is required; maximum 2 Admins recommended. / Sekurang-kurangnya 1 Admin; maksimum 2 Admin disyorkan.</li>
+          <li>Access is per WhatsApp line – a user only sees lines ticked for them (Admin sees all). / Akses adalah mengikut talian WhatsApp.</li>
+          <li>Remove users immediately when staff leave or change roles. / Buang pengguna serta-merta apabila staf berhenti.</li>
+          <li>Avoid shared emails (e.g. marketing@, admin@) – use one personal email per person for accountability. / Elakkan emel kongsi; guna emel peribadi.</li>
+          <li>Give the lowest role that lets the person do their job (Viewer for owners/auditors who only monitor). / Beri peranan paling rendah yang mencukupi.</li>
+          <li>Role changes must be requested by the client's Admin to Utopia in writing. / Pertukaran peranan mesti dimohon oleh Admin klien secara bertulis.</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <section id="reviewView" class="card" hidden aria-labelledby="reviewHeading">
+    <p class="eyebrow">Review · Semak</p>
+    <h2 id="reviewHeading">Summary <small lang="ms">Ringkasan</small></h2>
+    <p class="lead">Nothing has been sent yet. Send it on WhatsApp, download the file, or copy the summary.</p>
+    <p class="lead ms" lang="ms">Belum dihantar. Hantar melalui WhatsApp, muat turun fail, atau salin ringkasan.</p>
+    <dl id="reviewMeta" class="meta"></dl>
+    <div id="reviewWarnings" class="alert warn" hidden></div>
+    <h3>WhatsApp lines <small lang="ms">Talian WhatsApp</small></h3>
+    <ol id="reviewLines" class="plain-list"></ol>
+    <h3>Users <small lang="ms">Pengguna</small></h3>
+    <ol id="reviewPeople" class="plain-list"></ol>
+    <h3>Access matrix <small lang="ms">Matriks akses</small></h3>
+    <p class="hint">Swipe sideways on a phone. This matches the spreadsheet layout. · Leret ke tepi pada telefon. Susunan sama seperti hamparan.</p>
+    <div class="table-scroll" id="reviewTable"></div>
+    <details class="preview">
+      <summary>WhatsApp message preview <small lang="ms">Pratonton mesej WhatsApp</small></summary>
+      <pre id="messagePreview"></pre>
+    </details>
+    <div class="actions no-print">
+      <a class="button primary" id="sendWa" target="_blank" rel="noopener noreferrer">Send via WhatsApp · Hantar melalui WhatsApp</a>
+      <button type="button" class="secondary" id="downloadXlsx">Download Excel · Muat turun Excel</button>
+      <button type="button" class="secondary" id="downloadCsv">Download CSV · Muat turun CSV</button>
+      <button type="button" class="secondary" id="copySummary">Copy summary · Salin ringkasan</button>
+      <button type="button" class="text-btn" id="backToEdit">Back to edit · Kembali untuk edit</button>
+    </div>
+    <p id="waNote" class="hint"></p>
+  </section>
+
+  <footer>
+    <p>Utopia Group (Malaysia) · ReplyBox onboarding</p>
+    <p>Role rules are a recommended standard. Actual ReplyBox permissions may differ. <span lang="ms">Peraturan peranan ialah standard yang disyorkan. Kebenaran sebenar ReplyBox mungkin berbeza.</span></p>
+    <p>A draft is saved only in this browser. <span lang="ms">Draf disimpan dalam pelayar ini sahaja.</span></p>
+  </footer>
+</div>
+<noscript>
+  <p class="wrap">This form needs JavaScript. / Borang ini memerlukan JavaScript.</p>
+</noscript>
+<textarea id="summarySource" class="clip-source" readonly tabindex="-1" aria-hidden="true"></textarea>
+<script src="app.js"></script>
+</body>
+</html>
