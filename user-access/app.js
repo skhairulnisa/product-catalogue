@@ -14,7 +14,7 @@ const SHEETJS_URLS = [
   'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
 ];
 
-const STORAGE_KEY = 'utopia-replybox-user-access-v1';
+const STORAGE_KEY = 'utopia-replybox-user-access-v2';
 
 const ROLES = [
   { value: 'Agent', ms: 'Ejen' },
@@ -26,24 +26,24 @@ const ROLES = [
 const SHARED_LOCAL = /^(marketing|admin|info|sales|support|hello|contact|enquiry|enquiries|office|reception|hr|accounts|billing)([._+-].*)?$/i;
 
 const EXAMPLE = {
-  company: 'DC CLEANING',
+  company: 'Contoh Sdn Bhd',
   lines: [
-    { brand: 'DC CLEANING', purpose: 'RESIDENTIAL & OFFICE CLEANING (BUKIT BERUANG)', phone: '012-731 3433' },
-    { brand: 'HAWKYZ CLEANING', purpose: 'RESIDENTIAL & OFFICE CLEANING (TAMAN MERDEKA)', phone: '012-751 4332' },
-    { brand: 'KURINA CLEANING', purpose: 'RESIDENTIAL & OFFICE CLEANING (OZANA)', phone: '016-661 4899' },
-    { brand: 'CRM', purpose: 'OFFICIAL NO. (NEW LEADS)', phone: '014-396 1433' },
-    { brand: 'DC CONSTRUCTION', purpose: 'PROJECT CLEANING', phone: '014-389 1433' },
-    { brand: 'AGENSI PEKERJAAN METRO INTERISE', purpose: 'OUTSOURCING MANPOWER', phone: '(TBD)' },
+    { brand: 'Kedai Bunga Mawar', purpose: 'FLOWER SHOP', phone: '012-000 0001' },
+    { brand: 'Mawar Catering', purpose: 'EVENT CATERING', phone: '012-000 0002' },
+    { brand: 'Mawar Gifts', purpose: 'GIFT HAMPERS', phone: '012-000 0003' },
+    { brand: 'CRM (New Leads)', purpose: 'NEW ENQUIRIES', phone: '012-000 0004' },
+    { brand: 'Mawar Events', purpose: 'WEDDINGS AND EVENTS', phone: '012-000 0005' },
+    { brand: 'Mawar Delivery', purpose: 'SAME-DAY DELIVERY', phone: '012-000 0006' },
   ],
   users: [
-    { name: 'Danny Choo', email: 'danny@dc-cleaning.com.my', role: 'Admin', lines: [0, 1, 2, 3, 4, 5] },
-    { name: 'Prema', email: 'prema@dc-cleaning.com.my', role: 'Agent', lines: [0, 3] },
-    { name: 'Le Kang', email: 'le.kang@dc-cleaning.com.my', role: 'Agent', lines: [2, 3] },
-    { name: 'Ms Choo', email: 'may@dc-cleaning.com.my', role: 'Agent', lines: [1, 3] },
-    { name: 'Vinitha', email: 'vinitha@dc-cleaning.com.my', role: 'Agent', lines: [3, 4] },
-    { name: 'Damien', email: 'damien@dc-cleaning.com.my', role: 'Agent', lines: [3] },
-    { name: 'Marketing', email: 'marketing@dc-cleaning.com.my', role: 'Manager', lines: [0, 1, 2, 3, 4, 5] },
-    { name: 'Minghui', email: 'ming-hui@dc-cleaning.com.my', role: 'Manager', lines: [0, 1, 2, 3, 4, 5] },
+    { name: 'Ali Ahmad', email: 'ali.ahmad@example.com', role: 'Admin', lines: [0, 1, 2, 3, 4, 5] },
+    { name: 'Siti Aminah', email: 'siti.aminah@example.com', role: 'Agent', lines: [0, 3] },
+    { name: 'Raj Kumar', email: 'raj.kumar@example.com', role: 'Agent', lines: [2, 3] },
+    { name: 'Mei Ling', email: 'mei.ling@example.com', role: 'Agent', lines: [1, 3] },
+    { name: 'Farah Ismail', email: 'farah.ismail@example.com', role: 'Agent', lines: [3, 4] },
+    { name: 'Hafiz Osman', email: 'hafiz.osman@example.com', role: 'Viewer', lines: [3] },
+    { name: 'Marketing', email: 'marketing@example.com', role: 'Manager', lines: [0, 1, 2, 3, 4, 5] },
+    { name: 'Wei Jian', email: 'wei.jian@example.com', role: 'Manager', lines: [0, 1, 2, 3, 4, 5] },
   ],
 };
 
@@ -1268,7 +1268,7 @@ function bind() {
 
   document.getElementById('loadExample').addEventListener('click', () => {
     if (formHasContent() && !state.showingExample) {
-      const ok = window.confirm('Replace what you entered with the DC Cleaning example?\nGantikan dengan contoh DC Cleaning?');
+      const ok = window.confirm('Replace what you entered with the Contoh Sdn Bhd sample?\nGantikan dengan contoh Contoh Sdn Bhd?');
       if (!ok) return;
     }
     applyExample();
