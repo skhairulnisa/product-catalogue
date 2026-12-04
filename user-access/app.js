@@ -10,11 +10,6 @@
 const UTOPIA_WHATSAPP = '60162335366';
 const UTOPIA_WHATSAPP_LABEL = 'Alya Husna (Utopia)';
 
-const SHEETJS_URLS = [
-  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
-  'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
-];
-
 const STORAGE_KEY = 'utopia-replybox-user-access-v2';
 
 const ROLES = [
@@ -983,6 +978,16 @@ function fileSlug(name) {
   return `ReplyBox-User-Access-${base}`;
 }
 
+function xlsxFilename() {
+  const company = String(state.company || 'client').trim()
+    .replace(/[\\/:*?"<>|]+/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '') || 'client';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(state.date) ? state.date : todayISO();
+  return `User-Access-${company}-${date}.xlsx`;
+}
+
 function saveBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1012,18 +1017,144 @@ function loadScript(src) {
   });
 }
 
-async function loadSheetJS() {
-  if (window.XLSX) return window.XLSX;
-  let lastErr = null;
-  for (const url of SHEETJS_URLS) {
-    try {
-      await loadScript(url);
-      if (window.XLSX) return window.XLSX;
-    } catch (err) {
-      lastErr = err;
-    }
-  }
-  throw lastErr || new Error('SheetJS missing');
+async function loadExcelJS() {
+  if (window.ExcelJS) return window.ExcelJS;
+  await loadScript('vendor/exceljs.min.js');
+  if (!window.ExcelJS) throw new Error('ExcelJS missing');
+  return window.ExcelJS;
+}
+
+const XLSX_BORDER = {
+  top: { style: 'thin', color: { argb: 'FFD0D7D7' } },
+  left: { style: 'thin', color: { argb: 'FFD0D7D7' } },
+  bottom: { style: 'thin', color: { argb: 'FFD0D7D7' } },
+  right: { style: 'thin', color: { argb: 'FFD0D7D7' } },
+};
+
+function paintHeader(cell, align) {
+  cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11, name: 'Calibri' };
+  cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B5E4B' } };
+  cell.alignment = { vertical: 'middle', horizontal: align || 'left', wrapText: true };
+  cell.border = XLSX_BORDER;
+}
+
+function paintBody(cell, align) {
+  cell.font = { size: 11, name: 'Calibri', color: { argb: 'FF1C2B33' } };
+  cell.alignment = { vertical: 'middle', horizontal: align || 'left', wrapText: true };
+  cell.border = XLSX_BORDER;
+}
+
+function buildWorkbook(ExcelJS, lines, people) {
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'ReplyBox user access';
+  workbook.created = new Date();
+
+  const summary = workbook.addWorksheet('Summary', { views: [{ showGridLines: false }] });
+  summary.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 1, paperSize: 9 };
+  [
+    ['Company / Syarikat', state.company || '—'],
+    ['Contact / Orang untuk dihubungi', state.contact || '—'],
+    ['Date / Tarikh', state.date ? formatDate(state.date) : '—'],
+  ].forEach((pair, index) => {
+    const row = summary.getRow(index + 1);
+    row.height = 22;
+    const label = row.getCell(1);
+    const value = row.getCell(2);
+    label.value = pair[0];
+    value.value = pair[1];
+    label.font = { bold: true, size: 11, name: 'Calibri', color: { argb: 'FF1C2B33' } };
+    value.font = { size: 11, name: 'Calibri', color: { argb: 'FF1C2B33' } };
+    label.alignment = { vertical: 'middle', wrapText: true };
+    value.alignment = { vertical: 'middle', wrapText: true };
+  });
+  summary.getColumn(1).width = 36;
+  summary.getColumn(2).width = 42;
+
+  const brands = headerBrands(lines);
+  const matrix = workbook.addWorksheet('Access Matrix', {
+    views: [{ state: 'frozen', xSplit: 1, ySplit: 1, topLeftCell: 'B2', activeCell: 'B2' }],
+    pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 1, paperSize: 9 },
+  });
+  const headers = ['Name', 'Email', 'Phone', 'Role', ...brands];
+  const headerRow = matrix.getRow(1);
+  headerRow.height = 36;
+  headers.forEach((text, index) => {
+    const cell = headerRow.getCell(index + 1);
+    cell.value = text;
+    paintHeader(cell, index >= 4 ? 'center' : 'left');
+  });
+  matrix.getColumn(1).width = 22;
+  matrix.getColumn(2).width = 32;
+  matrix.getColumn(3).width = 18;
+  matrix.getColumn(4).width = 14;
+  brands.forEach((_, index) => {
+    matrix.getColumn(5 + index).width = 20;
+  });
+
+  people.forEach((user, rowIndex) => {
+    const row = matrix.getRow(rowIndex + 2);
+    row.height = 22;
+    const values = [user.name, user.email, user.phone, user.role];
+    values.forEach((value, index) => {
+      const cell = row.getCell(index + 1);
+      cell.value = value || '';
+      paintBody(cell, 'left');
+    });
+    lines.forEach((line, index) => {
+      const cell = row.getCell(5 + index);
+      cell.value = user.access[line.id] ? '✓' : '';
+      paintBody(cell, 'center');
+      if (user.access[line.id]) cell.font = { size: 14, name: 'Calibri', color: { argb: 'FF1B5E4B' }, bold: true };
+    });
+  });
+
+  const totalRow = matrix.getRow(people.length + 2);
+  totalRow.height = 22;
+  const totalLabel = totalRow.getCell(1);
+  totalLabel.value = 'Users per line';
+  paintBody(totalLabel, 'left');
+  totalLabel.font = { bold: true, size: 11, name: 'Calibri', color: { argb: 'FF1C2B33' } };
+  totalLabel.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0FAF4' } };
+  [2, 3, 4].forEach((col) => {
+    const cell = totalRow.getCell(col);
+    cell.value = '';
+    paintBody(cell, 'left');
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0FAF4' } };
+  });
+  lines.forEach((line, index) => {
+    const cell = totalRow.getCell(5 + index);
+    cell.value = people.filter((user) => user.access[line.id]).length;
+    paintBody(cell, 'center');
+    cell.font = { bold: true, size: 11, name: 'Calibri', color: { argb: 'FF1B5E4B' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0FAF4' } };
+  });
+
+  const lineSheet = workbook.addWorksheet('WhatsApp Lines', {
+    views: [{ state: 'frozen', ySplit: 1, topLeftCell: 'A2', activeCell: 'A2' }],
+    pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 1, paperSize: 9 },
+  });
+  ['Line', 'Purpose', 'Phone', 'Users'].forEach((text, index) => {
+    const cell = lineSheet.getRow(1).getCell(index + 1);
+    cell.value = text;
+    paintHeader(cell, index === 3 ? 'center' : 'left');
+  });
+  lineSheet.getRow(1).height = 24;
+  lineSheet.getColumn(1).width = 28;
+  lineSheet.getColumn(2).width = 28;
+  lineSheet.getColumn(3).width = 18;
+  lineSheet.getColumn(4).width = 12;
+  lines.forEach((line, index) => {
+    const row = lineSheet.getRow(index + 2);
+    row.height = 22;
+    const users = people.filter((user) => user.access[line.id]).length;
+    [brands[index], line.purpose || '', line.phone || '', users].forEach((value, col) => {
+      const cell = row.getCell(col + 1);
+      cell.value = value;
+      paintBody(cell, col === 3 ? 'center' : 'left');
+    });
+  });
+
+  return workbook;
 }
 
 async function downloadXlsx() {
@@ -1032,18 +1163,15 @@ async function downloadXlsx() {
   btn.disabled = true;
   btn.textContent = 'Preparing…';
   try {
-    const XLSX = await loadSheetJS();
+    const ExcelJS = await loadExcelJS();
     const { lines, people } = activeModel();
-    const rows = buildAoA(lines, people);
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.aoa_to_sheet(rows);
-    const header = rows.find((row) => row[0] === 'NO') || [];
-    ws['!cols'] = header.map((cell) => ({ wch: Math.min(40, Math.max(16, String(cell || '').length + 2)) }));
-    XLSX.utils.book_append_sheet(wb, ws, 'User Access');
-    XLSX.writeFile(wb, `${fileSlug(state.company)}.xlsx`);
+    const workbook = buildWorkbook(ExcelJS, lines, people);
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveBlob(new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }), xlsxFilename());
   } catch (err) {
-    downloadCsv();
-    setStatus('Excel library did not load. A CSV was downloaded instead. · Pustaka Excel tidak dimuat. CSV dimuat turun.');
+    setStatus('Excel file could not be created. Try again, or use Download CSV. · Fail Excel tidak dapat dibuat. Cuba lagi, atau muat turun CSV.');
   } finally {
     btn.disabled = false;
     btn.textContent = old;

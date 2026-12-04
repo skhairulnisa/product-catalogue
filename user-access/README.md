@@ -29,8 +29,8 @@ To point the form at someone else, change both constants. The number is digits o
 4. Open **Role rules** for the recommended permission matrix. Real ReplyBox permissions may differ; confirm them during onboarding.
 5. **Submit** shows a review only. Nothing is sent until they choose:
    - **Send via WhatsApp** — text summary to Alya Husna (Utopia), `60162335366`
-   - **Download Excel** — the access matrix in the template layout (SheetJS from a CDN). If the library cannot load, a CSV is downloaded instead.
-   - **Download CSV** — the same matrix, UTF-8, opens in Excel.
+   - **Download Excel** — a formatted `.xlsx` workbook (`User-Access-<Company>-<YYYY-MM-DD>.xlsx`) with a summary, the access matrix, and the WhatsApp lines. ExcelJS is included in `vendor/`.
+   - **Download CSV** — a plain CSV of the access list, if a spreadsheet file is not needed.
    - **Copy summary** — the same text as the WhatsApp message.
 
 **Load example** fills a fictional sample, Contoh Sdn Bhd (brands such as Kedai Bunga Mawar, names such as Ali Ahmad, emails on example.com, phones like 012-000 0001). It includes the shared `marketing@example.com` inbox so the warning is visible. Nothing in that sample is a real client.
