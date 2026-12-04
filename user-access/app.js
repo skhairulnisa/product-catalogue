@@ -1,13 +1,14 @@
 /* ReplyBox client user-access form
    Utopia Group (Malaysia)
 
-   Set the WhatsApp number that receives the summary.
+   WhatsApp number that receives the summary, and the name shown on the review screen.
    Digits only, country code first, no + and no spaces.
    Malaysia: drop the leading 0.  012-345 6789  →  60123456789
 
    Documented in user-access/README.md
 */
-const UTOPIA_WHATSAPP = '60XXXXXXXXX';
+const UTOPIA_WHATSAPP = '60162335366';
+const UTOPIA_WHATSAPP_LABEL = 'Alya Husna (Utopia)';
 
 const SHEETJS_URLS = [
   'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
@@ -901,7 +902,7 @@ function renderReview(warnings) {
   const placeholder = /x/i.test(UTOPIA_WHATSAPP) || number.length < 8;
   note.textContent = placeholder
     ? 'WhatsApp number is still the placeholder. Set UTOPIA_WHATSAPP at the top of user-access/app.js (see the README in that folder) before sending this link to a client. / Nombor WhatsApp masih contoh. Tetapkan UTOPIA_WHATSAPP di atas fail user-access/app.js.'
-    : 'Opens WhatsApp with this summary, addressed to Utopia. / Buka WhatsApp dengan ringkasan ini untuk Utopia.';
+    : `This summary is sent to ${UTOPIA_WHATSAPP_LABEL}. / Ringkasan ini dihantar kepada ${UTOPIA_WHATSAPP_LABEL}.`;
 }
 
 function renderMatrixTable(lines, people) {
