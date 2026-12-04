@@ -8,21 +8,18 @@ https://skhairulnisa.github.io/product-catalogue/user-access/
 
 The product catalogue pages are unchanged.
 
-## Set the WhatsApp number
+## WhatsApp number
 
-The form does not send anything to a server. **Send via WhatsApp** opens a `wa.me` link. The destination number is one constant at the top of [`app.js`](app.js):
+The form does not send anything to a server. **Send via WhatsApp** opens a `wa.me` link. The number and the name shown on the review screen are at the top of [`app.js`](app.js):
 
 ```js
-const UTOPIA_WHATSAPP = '60XXXXXXXXX';
+const UTOPIA_WHATSAPP = '60162335366';
+const UTOPIA_WHATSAPP_LABEL = 'Alya Husna (Utopia)';
 ```
 
-Replace `60XXXXXXXXX` before sharing the link with a client.
+`60162335366` is Alya Husna at Utopia. The review screen says the summary is sent to **Alya Husna (Utopia)**.
 
-- Digits only. No `+`, spaces, or dashes.
-- Put the country code first. For a Malaysian mobile, drop the leading `0`.
-- `012-345 6789` becomes `60123456789`.
-
-Until that placeholder is replaced, the review screen says the number is not configured. The button still builds the link so it can be checked.
+To point the form at someone else, change both constants. The number is digits only: no `+`, spaces, or dashes, country code first. For a Malaysian mobile, drop the leading `0` (`012-345 6789` becomes `60123456789`). If the number still contains `X`, the review screen says it is not configured.
 
 ## What clients do
 
@@ -31,7 +28,7 @@ Until that placeholder is replaced, the review screen says the number is not con
 3. One row per person: name, personal work email, phone and department if they have them, role (Agent, Manager, Admin, or Viewer), and a tick for each line. Ticks and the counts (users per line, lines per user) update as they type.
 4. Open **Role rules** for the recommended permission matrix. Real ReplyBox permissions may differ; confirm them during onboarding.
 5. **Submit** shows a review only. Nothing is sent until they choose:
-   - **Send via WhatsApp** — text summary to `UTOPIA_WHATSAPP`
+   - **Send via WhatsApp** — text summary to Alya Husna (Utopia), `60162335366`
    - **Download Excel** — the access matrix in the template layout (SheetJS from a CDN). If the library cannot load, a CSV is downloaded instead.
    - **Download CSV** — the same matrix, UTF-8, opens in Excel.
    - **Copy summary** — the same text as the WhatsApp message.
