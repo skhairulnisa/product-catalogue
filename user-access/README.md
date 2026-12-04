@@ -36,8 +36,8 @@ Until that placeholder is replaced, the review screen says the number is not con
    - **Download CSV** — the same matrix, UTF-8, opens in Excel.
    - **Copy summary** — the same text as the WhatsApp message.
 
-**Load example** fills the DC Cleaning sample from the Excel file, including the shared `marketing@` inbox so the warning is visible. That sample is not a real submission.
+**Load example** fills a fictional sample, Contoh Sdn Bhd (brands such as Kedai Bunga Mawar, names such as Ali Ahmad, emails on example.com, phones like 012-000 0001). It includes the shared `marketing@example.com` inbox so the warning is visible. Nothing in that sample is a real client.
 
-A draft is saved in the visitor's browser only (`localStorage`, key `utopia-replybox-user-access-v1`). Clearing the form deletes it.
+A draft is saved in the visitor's browser only (`localStorage`, key `utopia-replybox-user-access-v2`). Clearing the form deletes it. Older drafts from the previous sample are ignored.
 
 Shared-looking inboxes are a warning, not a block. The local part is compared with: marketing, admin, info, sales, support, hello, contact, enquiry, enquiries, office, reception, hr, accounts, billing. At least one Admin is required. More than two Admins is a warning.
